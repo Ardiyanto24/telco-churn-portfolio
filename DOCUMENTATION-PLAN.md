@@ -145,11 +145,34 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
 
 ## Milestone 4 — Cross-Check, Polish & Handoff
 
-- [ ] Verifikasi semua link antar README ⇄ docs ⇄ web berfungsi
-- [ ] Verifikasi paritas konten EN ⇄ ID (tidak ada bagian yang hilang di satu bahasa)
-- [ ] Verifikasi ulang setiap angka/klaim terhadap notebook asli (no hallucinated metrics)
-- [ ] Commit final + instruksi singkat untuk Anda: cara push ke GitHub baru & connect ke Vercel
-- [ ] Serahkan checklist "siap publish" ke Anda
+- [x] Verifikasi semua link antar README ⇄ docs ⇄ web berfungsi
+- [x] Verifikasi paritas konten EN ⇄ ID (tidak ada bagian yang hilang di satu bahasa)
+- [x] Verifikasi ulang setiap angka/klaim terhadap notebook asli (no hallucinated metrics)
+- [x] Commit final + instruksi singkat untuk Anda: cara push ke GitHub baru & connect ke Vercel
+- [x] Serahkan checklist "siap publish" ke Anda
+
+**Catatan hasil:**
+- **Repo GitHub dibuat**: atas permintaan eksplisit Anda, repo dibuat lewat `gh CLI` (akun `Ardiyanto24`, sudah terautentikasi) → **[github.com/Ardiyanto24/telco-churn-portfolio](https://github.com/Ardiyanto24/telco-churn-portfolio)** (public), remote `origin` sudah terhubung, dan seluruh riwayat commit (Milestone 0–3 + commit final Milestone 4) sudah di-push ke `main`.
+- **Audit link** (script node yang mengecek setiap `href`/`src` relatif terhadap filesystem): 0 link rusak di README.md/.id.md, docs/*.md, dan web/en, web/id — semua target file/folder ada.
+- **Perbaikan link silang web → GitHub**: link keluar dari kedua halaman web (README, dokumen statistik, notebooks) sebelumnya memakai path relatif `../../...` yang valid saat repo di-browse langsung tapi akan 404 begitu Vercel di-deploy dengan root `web/`. Sudah diganti ke URL absolut `github.com/Ardiyanto24/telco-churn-portfolio/blob|tree/main/...` (dibuka di tab baru, `target="_blank" rel="noopener"`) di 7 titik per bahasa (14 total).
+- **Belum diubah dengan sengaja**: link "Interactive Walkthrough"/"Web Interaktif" di README.md, README.id.md, docs/eda-statistical-analysis.md, dan docs/eda-statistical-analysis.id.md masih menunjuk ke folder repo (`web/en/`, `web/id/`), BUKAN URL Vercel — karena URL Vercel baru diketahui setelah proyek benar-benar di-deploy. Ini didaftar sebagai satu-satunya PR (pending revision) di checklist "siap publish" di bawah.
+- **Paritas EN↔ID final**: README.md/.id.md — 230/230 baris, 11/11 heading `##`, 6/6 `<details>`, 4/4 tabel, identik. docs EDA — 322/322 baris (sudah diverifikasi di Milestone 2). web/en/.id — 7/7 stage panel, 23/23 stat-card, 4/4 tabel, 5/5 figure, 7/7 decision-box, 7/7 link GitHub (sudah diverifikasi di Milestone 3 + setelah perbaikan link).
+- **Re-verifikasi angka tambahan**: klaim "140.727 baris, 0 pelanggaran structural-dependency" (README, bagian "What Makes This Project Different") ditelusuri ulang ke `tccp-eda.ipynb` — n=140.727 konsisten muncul di banyak insight (23,68% dari 594.194 baris dengan `InternetService=No`), dan fungsi pengecekan violation di notebook memang mengembalikan 0 pelanggaran. Klaim dikonfirmasi akurat, tidak ada perubahan diperlukan.
+
+**Checklist "Siap Publish":**
+- [x] Repo GitHub publik sudah ada dan berisi seluruh riwayat commit
+- [x] README.md (default GitHub) + README.id.md lengkap, dwibahasa, terverifikasi
+- [x] docs/eda-statistical-analysis.md + .id.md lengkap, 69 insight, dwibahasa, terverifikasi
+- [x] web/en/ + web/id/ berjalan tanpa build step, teruji lokal, dwibahasa
+- [x] Semua link internal (repo ⇄ web) terverifikasi tidak rusak
+- [ ] **Deploy ke Vercel** (root directory = `web/`) — lihat instruksi di bawah
+- [ ] **Setelah deploy**: ganti link "Interactive Walkthrough" di 4 file (README.md, README.id.md, docs/eda-statistical-analysis.md, docs/eda-statistical-analysis.id.md) dari `web/en/`/`web/id/` menjadi URL Vercel Anda yang sebenarnya (mis. `https://telco-churn-portfolio.vercel.app/en/`), lalu commit + push sekali lagi
+
+**Cara deploy ke Vercel (root directory = `web/`):**
+1. Buka [vercel.com/new](https://vercel.com/new), pilih "Import Git Repository", cari `Ardiyanto24/telco-churn-portfolio`.
+2. Saat konfigurasi project: set **Root Directory** ke `web`, **Framework Preset** ke "Other" (tidak ada build step — biarkan Build Command & Output Directory kosong).
+3. Klik Deploy. Vercel akan memberi URL seperti `https://telco-churn-portfolio.vercel.app` — halaman ini otomatis redirect ke `/en/` atau `/id/` sesuai `localStorage`.
+4. Setelah dapat URL asli, lakukan langkah "setelah deploy" di checklist di atas.
 
 **Checkpoint:** ✅ Review akhir keseluruhan sebelum dianggap selesai.
 
@@ -163,4 +186,4 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
 | 1 — README Dwibahasa | ✅ Selesai |
 | 2 — EDA Statistical Analysis | ✅ Selesai |
 | 3 — Web Interaktif | ✅ Selesai |
-| 4 — Cross-Check & Handoff | ⬜ Belum mulai |
+| 4 — Cross-Check & Handoff | ✅ Selesai |
