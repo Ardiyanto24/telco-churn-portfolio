@@ -51,21 +51,26 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
 **Deliverable:** `README.md` (EN) + `README.id.md` (ID)
 
 **Struktur konten (identik di kedua bahasa):**
-- [ ] Hook satu kalimat (masalah + hasil, mis. "catches ~78% of at-risk customers before they churn")
-- [ ] Konteks bisnis — kenapa churn prediction penting
-- [ ] Diagram alur pipeline (mermaid): EDA → Preprocessing → Baseline → XAI Gate #1 → Tuning → XAI Gate #2 → Evaluation
-- [ ] Ringkasan dataset (594K baris, 21 kolom, imbalance 3.44x)
-- [ ] **Kartu Keputusan Kunci** (5–6 keputusan, bukan 69 insight mentah):
-  - [ ] Kenapa PR-AUC dipilih sebagai primary metric, bukan Accuracy
-  - [ ] Kenapa dua strategi balancing diuji (class_weight vs SMOTE) alih-alih asumsi satu pendekatan
-  - [ ] Kenapa ada XAI Quality Gate *sebelum* tuning (Gate #1) — bukan cuma evaluasi akhir
-  - [ ] Kenapa Voting Ensemble (bobot 5:3:1) menang tipis atas LightGBM tunggal
-  - [ ] Kenapa threshold prediksi dikalibrasi F1-optimal, bukan default 0.5
-  - [ ] Kenapa boundary `tenure_group` data-driven dipilih di atas boundary domain
-- [ ] Hasil akhir — tabel metrik model final + perbandingan baseline vs tuned
-- [ ] "Yang membuat project ini beda" — disiplin no-leakage, XAI gate 2 tahap, traceability insight→keputusan
-- [ ] Struktur repo & cara navigasi notebook
-- [ ] Link ke `docs/eda-statistical-analysis.md` dan situs web interaktif
+- [x] Hook satu kalimat (masalah + hasil, mis. "catches ~78% of at-risk customers before they churn")
+- [x] Konteks bisnis — kenapa churn prediction penting
+- [x] Diagram alur pipeline (mermaid): EDA → Preprocessing → Baseline → XAI Gate #1 → Tuning → XAI Gate #2 → Evaluation
+- [x] Ringkasan dataset (594K baris, 21 kolom, imbalance 3.44x)
+- [x] **Kartu Keputusan Kunci** (5–6 keputusan, bukan 69 insight mentah):
+  - [x] Kenapa PR-AUC dipilih sebagai primary metric, bukan Accuracy
+  - [x] Kenapa dua strategi balancing diuji (class_weight vs SMOTE) alih-alih asumsi satu pendekatan
+  - [x] Kenapa ada XAI Quality Gate *sebelum* tuning (Gate #1) — bukan cuma evaluasi akhir
+  - [x] Kenapa Voting Ensemble (bobot 5:3:1) menang tipis atas LightGBM tunggal
+  - [x] Kenapa threshold prediksi dikalibrasi F1-optimal, bukan default 0.5
+  - [x] Kenapa boundary `tenure_group` data-driven dipilih di atas boundary domain
+- [x] Hasil akhir — tabel metrik model final + perbandingan baseline vs tuned
+- [x] "Yang membuat project ini beda" — disiplin no-leakage, XAI gate 2 tahap, traceability insight→keputusan
+- [x] Struktur repo & cara navigasi notebook
+- [x] Link ke `docs/eda-statistical-analysis.md` dan situs web interaktif (forward-reference — akan resolve setelah Milestone 2 & 3)
+
+**Catatan hasil:**
+- Ditemukan & diperbaiki 2 ketidakakuratan saat cross-check: (1) recall Random Forest ditulis dibulatkan 3 desimal, diperbaiki ke 4 desimal (0,5848 / 0,7133) untuk konsistensi; (2) klaim "gap val-vs-test terbesar 0,0013" salah — angka sebenarnya di seluruh 10 run baseline adalah 0,0018 (Random Forest SMOTE), sudah diperbaiki di kedua bahasa.
+- Verifikasi paritas angka EN↔ID dilakukan dengan grep count untuk 18 angka kunci — semua cocok.
+- Link ke `docs/` dan `web/` sudah ditulis sebagai forward-reference karena isinya belum ada (Milestone 2 & 3) — akan diverifikasi ulang di Milestone 4.
 
 **Definition of Done:** README EN dan ID punya struktur & klaim identik (bukan terjemahan mesin — ditulis ulang natural di masing-masing bahasa), semua angka diverifikasi dari notebook, mermaid diagram render dengan benar di GitHub.
 
@@ -140,7 +145,7 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
 | Milestone | Status |
 |---|---|
 | 0 — Setup & Asset Extraction | ✅ Selesai |
-| 1 — README Dwibahasa | ⬜ Belum mulai |
+| 1 — README Dwibahasa | ✅ Selesai |
 | 2 — EDA Statistical Analysis | ⬜ Belum mulai |
 | 3 — Web Interaktif | ⬜ Belum mulai |
 | 4 — Cross-Check & Handoff | ⬜ Belum mulai |
