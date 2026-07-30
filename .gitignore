@@ -1,0 +1,20 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Vercel
+.vercel/
+
+# Node (in case any tooling is added later for web/)
+node_modules/
+
+# Env
+.env
+.env.local

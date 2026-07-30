@@ -1,0 +1,141 @@
+# Documentation Plan — Telco Customer Churn Prediction Portfolio
+
+Dokumen ini adalah rencana kerja internal (bukan bagian dari portofolio yang tampil ke publik) untuk melacak progres pembuatan 3 deliverable: **README dwibahasa**, **dokumen analisis statistik EDA dwibahasa**, dan **web interaktif dwibahasa** (deploy ke Vercel).
+
+Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview** sebelum lanjut ke milestone berikutnya, kecuali diinstruksikan lain.
+
+---
+
+## Prinsip Kerja
+
+- **Sumber kebenaran** = 7 notebook final di `FIX Notebook/` (EDA, preprocessing, baseline, XAI Gate #1, tuning, XAI Gate #2, evaluation). Tidak ada klaim di dokumentasi yang tidak bisa ditelusuri balik ke angka/insight di notebook.
+- **Cerita berhenti di model final terpilih** (Voting Ensemble, PR-AUC 0.7525) — tidak ada klaim deployment/production, sesuai kesepakatan.
+- **Semua deliverable dwibahasa**: EN sebagai default (konvensi GitHub), ID sebagai versi paralel dengan struktur identik.
+- Repo lama (`customer-churn-prediction`) dan file draft di parent folder **diabaikan sepenuhnya** — tidak direferensikan, tidak disalin kecuali notebook final.
+
+---
+
+## Milestone 0 — Setup Repo & Asset Extraction
+
+**Tujuan:** Menyiapkan fondasi teknis sebelum menulis konten apa pun.
+
+- [ ] Buat struktur folder final di `telco-churn-portfolio/`:
+  ```
+  README.md, README.id.md
+  notebooks/
+  docs/
+  assets/images/
+  web/en/, web/id/
+  ```
+- [ ] Copy 7 notebook final dari `FIX Notebook/` ke `notebooks/` (read-only reference)
+- [ ] Ekstrak seluruh chart embedded (base64 PNG) dari notebook ke `assets/images/`:
+  - `tccp-eda.ipynb` → 34 chart
+  - `tccp-xai-gate-1.ipynb` → 7 chart
+  - `tccp-modeling-baseline-v2.ipynb` → 1 chart
+  - Beri nama file deskriptif (mis. `eda-insight17-tenure-vs-churn.png`, bukan `image1.png`)
+- [ ] `git init`, `.gitignore` dasar, commit awal ("chore: initial repo structure + notebooks + extracted assets")
+
+**Definition of Done:** Folder terisi lengkap, semua chart bisa dibuka dan terbaca, git history bersih.
+
+**Checkpoint:** ✅ Review struktur folder & sample chart sebelum lanjut ke Milestone 1.
+
+---
+
+## Milestone 1 — README Dwibahasa (Case Study Narrative)
+
+**Deliverable:** `README.md` (EN) + `README.id.md` (ID)
+
+**Struktur konten (identik di kedua bahasa):**
+- [ ] Hook satu kalimat (masalah + hasil, mis. "catches ~78% of at-risk customers before they churn")
+- [ ] Konteks bisnis — kenapa churn prediction penting
+- [ ] Diagram alur pipeline (mermaid): EDA → Preprocessing → Baseline → XAI Gate #1 → Tuning → XAI Gate #2 → Evaluation
+- [ ] Ringkasan dataset (594K baris, 21 kolom, imbalance 3.44x)
+- [ ] **Kartu Keputusan Kunci** (5–6 keputusan, bukan 69 insight mentah):
+  - [ ] Kenapa PR-AUC dipilih sebagai primary metric, bukan Accuracy
+  - [ ] Kenapa dua strategi balancing diuji (class_weight vs SMOTE) alih-alih asumsi satu pendekatan
+  - [ ] Kenapa ada XAI Quality Gate *sebelum* tuning (Gate #1) — bukan cuma evaluasi akhir
+  - [ ] Kenapa Voting Ensemble (bobot 5:3:1) menang tipis atas LightGBM tunggal
+  - [ ] Kenapa threshold prediksi dikalibrasi F1-optimal, bukan default 0.5
+  - [ ] Kenapa boundary `tenure_group` data-driven dipilih di atas boundary domain
+- [ ] Hasil akhir — tabel metrik model final + perbandingan baseline vs tuned
+- [ ] "Yang membuat project ini beda" — disiplin no-leakage, XAI gate 2 tahap, traceability insight→keputusan
+- [ ] Struktur repo & cara navigasi notebook
+- [ ] Link ke `docs/eda-statistical-analysis.md` dan situs web interaktif
+
+**Definition of Done:** README EN dan ID punya struktur & klaim identik (bukan terjemahan mesin — ditulis ulang natural di masing-masing bahasa), semua angka diverifikasi dari notebook, mermaid diagram render dengan benar di GitHub.
+
+**Checkpoint:** ✅ Review draft README (kedua bahasa) sebelum lanjut ke Milestone 2.
+
+---
+
+## Milestone 2 — Dokumen Analisis Statistik EDA (Dwibahasa)
+
+**Deliverable:** `docs/eda-statistical-analysis.md` (EN) + `docs/eda-statistical-analysis.id.md` (ID)
+
+**Struktur konten:**
+- [ ] Tabel ringkasan di awal: `Insight # | Fase | Temuan | Statistik | Dampak ke Keputusan` (scan cepat untuk 69 insight)
+- [ ] Detail per fase (9 fase, mengikuti struktur asli notebook EDA):
+  - [ ] Fase 1 — Pemahaman Dasar Dataset (Insight 1–6)
+  - [ ] Fase 2 — Distribusi Univariate (Insight 7–16)
+  - [ ] Fase 3 — Bivariate vs Churn (Insight 17–30)
+  - [ ] Fase 4 — Multivariate (Insight 31–38)
+  - [ ] Fase 5 — Feature Engineering Candidates (Insight 39–45)
+  - [ ] Fase 6 — Behavioral Profiling Churn (Insight 46–52)
+  - [ ] Fase 7 — Non-Churn Profiling (Insight 53–59)
+  - [ ] Fase 8A/8B — Gap Analysis Tambahan (Insight 60–69)
+  - [ ] Fase 9 — Data Failure Check / Layer 1 Assessment (leakage, Simpson's paradox, near-duplicate check)
+- [ ] Setiap insight mengikuti pola: **Hipotesis → Metode/uji statistik → Angka → Interpretasi → Dampak ke preprocessing/modeling**
+- [ ] Penutup: ringkasan bagaimana 69 insight ini bermuara ke keputusan preprocessing (`tccp-preprocessing-v2.ipynb`)
+
+**Definition of Done:** Dokumen bisa berdiri sendiri sebagai bukti rigor statistik — reviewer teknis bisa verifikasi metodologi tanpa buka notebook asli. Grafik pendukung dirujuk dari `assets/images/`.
+
+**Checkpoint:** ✅ Review draft dokumen (kedua bahasa) sebelum lanjut ke Milestone 3.
+
+---
+
+## Milestone 3 — Web Interaktif Dwibahasa (Vercel-ready)
+
+**Deliverable:** `web/en/` + `web/id/` (static HTML/CSS/vanilla JS)
+
+**Struktur konten:**
+- [ ] Landing page — stepper/roadmap horizontal 7 tahap pipeline (klik untuk expand)
+- [ ] Per tahap menampilkan: apa yang terjadi, angka kunci, keputusan + alasan, chart asli dari `assets/images/`
+- [ ] Tahap yang dicakup:
+  - [ ] 1. EDA (ringkasan 69 insight → 5-6 temuan utama)
+  - [ ] 2. Preprocessing (feature engineering, encoding decisions)
+  - [ ] 3. Baseline Training (10 kombinasi model, hasil awal)
+  - [ ] 4. XAI Gate #1 (D1–D4, sistem 3 jalur)
+  - [ ] 5. Hyperparameter Tuning (Optuna, hasil per kandidat)
+  - [ ] 6. XAI Gate #2 (post-tuning validation, SHAP ensemble)
+  - [ ] 7. Final Evaluation (ranking, model card)
+- [ ] Language switcher (EN ⇄ ID) — persist pilihan bahasa
+- [ ] Model card final di penutup (metrik, threshold, top SHAP features)
+- [ ] Link balik ke GitHub repo
+
+**Definition of Done:** Situs jalan lokal tanpa build step, siap deploy ke Vercel (root directory = `web/`), responsive, tidak ada broken image/link.
+
+**Checkpoint:** ✅ Review situs (preview lokal) sebelum lanjut ke Milestone 4.
+
+---
+
+## Milestone 4 — Cross-Check, Polish & Handoff
+
+- [ ] Verifikasi semua link antar README ⇄ docs ⇄ web berfungsi
+- [ ] Verifikasi paritas konten EN ⇄ ID (tidak ada bagian yang hilang di satu bahasa)
+- [ ] Verifikasi ulang setiap angka/klaim terhadap notebook asli (no hallucinated metrics)
+- [ ] Commit final + instruksi singkat untuk Anda: cara push ke GitHub baru & connect ke Vercel
+- [ ] Serahkan checklist "siap publish" ke Anda
+
+**Checkpoint:** ✅ Review akhir keseluruhan sebelum dianggap selesai.
+
+---
+
+## Status Tracking
+
+| Milestone | Status |
+|---|---|
+| 0 — Setup & Asset Extraction | ⬜ Belum mulai |
+| 1 — README Dwibahasa | ⬜ Belum mulai |
+| 2 — EDA Statistical Analysis | ⬜ Belum mulai |
+| 3 — Web Interaktif | ⬜ Belum mulai |
+| 4 — Cross-Check & Handoff | ⬜ Belum mulai |
