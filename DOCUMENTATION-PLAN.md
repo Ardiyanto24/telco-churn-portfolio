@@ -83,21 +83,28 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
 **Deliverable:** `docs/eda-statistical-analysis.md` (EN) + `docs/eda-statistical-analysis.id.md` (ID)
 
 **Struktur konten:**
-- [ ] Tabel ringkasan di awal: `Insight # | Fase | Temuan | Statistik | Dampak ke Keputusan` (scan cepat untuk 69 insight)
-- [ ] Detail per fase (9 fase, mengikuti struktur asli notebook EDA):
-  - [ ] Fase 1 — Pemahaman Dasar Dataset (Insight 1–6)
-  - [ ] Fase 2 — Distribusi Univariate (Insight 7–16)
-  - [ ] Fase 3 — Bivariate vs Churn (Insight 17–30)
-  - [ ] Fase 4 — Multivariate (Insight 31–38)
-  - [ ] Fase 5 — Feature Engineering Candidates (Insight 39–45)
-  - [ ] Fase 6 — Behavioral Profiling Churn (Insight 46–52)
-  - [ ] Fase 7 — Non-Churn Profiling (Insight 53–59)
-  - [ ] Fase 8A/8B — Gap Analysis Tambahan (Insight 60–69)
-  - [ ] Fase 9 — Data Failure Check / Layer 1 Assessment (leakage, Simpson's paradox, near-duplicate check)
-- [ ] Setiap insight mengikuti pola: **Hipotesis → Metode/uji statistik → Angka → Interpretasi → Dampak ke preprocessing/modeling**
-- [ ] Penutup: ringkasan bagaimana 69 insight ini bermuara ke keputusan preprocessing (`tccp-preprocessing-v2.ipynb`)
+- [x] Tabel ringkasan di awal: `Insight # | Fase | Temuan | Statistik | Dampak ke Keputusan` (scan cepat untuk 69 insight)
+- [x] Detail per fase (9 fase, mengikuti struktur asli notebook EDA):
+  - [x] Fase 1 — Pemahaman Dasar Dataset (Insight 1–6)
+  - [x] Fase 2 — Distribusi Univariate (Insight 7–16)
+  - [x] Fase 3 — Bivariate vs Churn (Insight 17–30)
+  - [x] Fase 4 — Multivariate (Insight 31–38)
+  - [x] Fase 5 — Feature Engineering Candidates (Insight 39–45)
+  - [x] Fase 6 — Behavioral Profiling Churn (Insight 46–52)
+  - [x] Fase 7 — Non-Churn Profiling (Insight 53–59)
+  - [x] Fase 8A/8B — Gap Analysis Tambahan (Insight 60–69)
+  - [x] Fase 9 — Data Failure Check / Layer 1 Assessment (leakage, Simpson's paradox, near-duplicate check)
+- [x] Setiap insight mengikuti pola: **Hipotesis → Metode/uji statistik → Angka → Interpretasi → Dampak ke preprocessing/modeling**
+- [x] Penutup: ringkasan bagaimana 69 insight ini bermuara ke keputusan preprocessing (`tccp-preprocessing-v2.ipynb`)
 
 **Definition of Done:** Dokumen bisa berdiri sendiri sebagai bukti rigor statistik — reviewer teknis bisa verifikasi metodologi tanpa buka notebook asli. Grafik pendukung dirujuk dari `assets/images/`.
+
+**Catatan hasil:**
+- Seluruh 69 insight + Fase 9 dibaca LANGSUNG dari notebook (bukan didelegasikan ke subagent) via script `scripts/dump_cells.js` — memastikan tidak ada angka yang direka/di-hallucinate.
+- Temuan penting yang sengaja TIDAK disembunyikan: (1) Insight 44 (`addon_to_monthly_ratio`) dinilai "kuat" di EDA tapi akhirnya tidak diimplementasikan di preprocessing final — dicatat sebagai contoh verdict EDA yang direvisi; (2) **Fase 9 Layer 1 Assessment menghasilkan verdict NO-GO** (3/7 check lolos, skor komposit 0,43) — dilaporkan utuh beserta pembahasan kenapa ini tidak menghalangi proyek lanjut ke preprocessing.
+- Verifikasi paritas EN↔ID: line count identik (322/322), jumlah heading fase identik (10/10), jumlah baris tabel insight identik (71/71), jumlah entry "**Insight" identik (69/69), dan spot-check ~35 angka kunci di kedua bahasa — semua cocok.
+- 4 chart ditambahkan dari `assets/images/` (tenure vs churn, churn rate kategorikal gabungan, residual non-linear, optimasi boundary tenure_group) untuk memenuhi Definition of Done.
+- 1 kesalahan konversi unit ditemukan & diperbaiki sebelum commit (KB→MB pada Insight 1, dikembalikan ke angka asli notebook 533.362,11 KB untuk menghindari ambiguitas konversi).
 
 **Checkpoint:** ✅ Review draft dokumen (kedua bahasa) sebelum lanjut ke Milestone 3.
 
@@ -146,6 +153,6 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
 |---|---|
 | 0 — Setup & Asset Extraction | ✅ Selesai |
 | 1 — README Dwibahasa | ✅ Selesai |
-| 2 — EDA Statistical Analysis | ⬜ Belum mulai |
+| 2 — EDA Statistical Analysis | ✅ Selesai |
 | 3 — Web Interaktif | ⬜ Belum mulai |
 | 4 — Cross-Check & Handoff | ⬜ Belum mulai |
