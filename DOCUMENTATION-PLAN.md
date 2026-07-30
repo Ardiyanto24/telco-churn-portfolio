@@ -115,21 +115,29 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
 **Deliverable:** `web/en/` + `web/id/` (static HTML/CSS/vanilla JS)
 
 **Struktur konten:**
-- [ ] Landing page — stepper/roadmap horizontal 7 tahap pipeline (klik untuk expand)
-- [ ] Per tahap menampilkan: apa yang terjadi, angka kunci, keputusan + alasan, chart asli dari `assets/images/`
-- [ ] Tahap yang dicakup:
-  - [ ] 1. EDA (ringkasan 69 insight → 5-6 temuan utama)
-  - [ ] 2. Preprocessing (feature engineering, encoding decisions)
-  - [ ] 3. Baseline Training (10 kombinasi model, hasil awal)
-  - [ ] 4. XAI Gate #1 (D1–D4, sistem 3 jalur)
-  - [ ] 5. Hyperparameter Tuning (Optuna, hasil per kandidat)
-  - [ ] 6. XAI Gate #2 (post-tuning validation, SHAP ensemble)
-  - [ ] 7. Final Evaluation (ranking, model card)
-- [ ] Language switcher (EN ⇄ ID) — persist pilihan bahasa
-- [ ] Model card final di penutup (metrik, threshold, top SHAP features)
-- [ ] Link balik ke GitHub repo
+- [x] Landing page — stepper/roadmap horizontal 7 tahap pipeline (klik untuk expand)
+- [x] Per tahap menampilkan: apa yang terjadi, angka kunci, keputusan + alasan, chart asli dari `assets/images/`
+- [x] Tahap yang dicakup:
+  - [x] 1. EDA (ringkasan 69 insight → 2 keputusan utama + 3 chart asli)
+  - [x] 2. Preprocessing (feature engineering, encoding decisions)
+  - [x] 3. Baseline Training (10 kombinasi model, hasil awal)
+  - [x] 4. XAI Gate #1 (D1–D4, sistem 3 jalur)
+  - [x] 5. Hyperparameter Tuning (Optuna, hasil per kandidat)
+  - [x] 6. XAI Gate #2 (post-tuning validation, SHAP ensemble)
+  - [x] 7. Final Evaluation (ranking, model card)
+- [x] Language switcher (EN ⇄ ID) — persist pilihan bahasa (localStorage + redirect otomatis di `web/index.html`)
+- [x] Model card final di penutup (metrik, threshold, top SHAP features)
+- [x] Link balik ke GitHub repo (README, docs, notebooks — lihat catatan link relatif di bawah)
 
 **Definition of Done:** Situs jalan lokal tanpa build step, siap deploy ke Vercel (root directory = `web/`), responsive, tidak ada broken image/link.
+
+**Catatan hasil:**
+- Struktur: `web/assets/{style.css,app.js,images/}` (shared, dipakai kedua bahasa) + `web/en/index.html` + `web/id/index.html` (konten penuh per bahasa, tanpa framework/build step) + `web/index.html` (redirect otomatis ke `en/` atau `id/` berdasarkan `localStorage` — default `en` jika belum pernah dipilih).
+- **Data setiap tahap ditelusuri ulang langsung dari 5 notebook** (`tccp-preprocessing-v2`, `tccp-modeling-baseline-v2`, `tccp-hyperparameter-tuning`, `tccp-xai-gate-2`, `tccp-evaluation`) via `scripts/dump_cells.js` — bukan disalin dari README, meski beberapa angka akhirnya sama. Ditemukan 1 detail penting yang tidak eksplisit di README: **ensemble baseline (2 varian, val PR-AUC 0,7395–0,7406) TIDAK dibawa ke XAI Gate #1** — hanya 6 kandidat non-ensemble yang lanjut; Voting Ensemble final dibangun ulang dari 3 model *hasil tuning* di Tahap 5. Detail ini ditulis eksplisit di kotak keputusan Tahap 3 (kedua bahasa) agar tidak menyesatkan pembaca yang mengira ensemble baseline langsung di-tuning.
+- **3 dari 7 tahap (Preprocessing, Tuning, XAI Gate #2) tidak punya chart hasil ekstraksi** — notebook-notebook tersebut memakai `matplotlib.use('Agg')` + `plt.savefig()` tanpa output `image/png` ter-embed di cell (dikonfirmasi lewat scan otomatis: 0 gambar di ketiga notebook itu). Untuk tahap-tahap ini, visual dibangun native HTML/CSS (bar chart baseline-vs-tuned, badge grid D1–D4, tabel ranking, confusion matrix) memakai angka yang sama-sama diverifikasi langsung dari notebook — bukan gambar asli, tapi bukan juga angka rekaan. Tahap 1, 3, dan 4 memakai 5 chart asli dari `assets/images/` (disalin ke `web/assets/images/` agar self-contained di bawah root `web/`).
+- Verifikasi paritas EN↔ID: jumlah `stage-panel` (7/7), `stat-card` (23/23), `data-table` (4/4), `figure` (5/5), `decision-box` (7/7), badge PASS/LULUS (31/31) dan OK (27/27) — identik. Spot-check angka kunci (0.7525/0,7525 dan 594,194/594.194) — cocok.
+- Diuji lokal dengan static server sementara (dihapus setelah pengujian) — stepper berfungsi (1 panel aktif setiap saat, hash routing, tombol prev/next), 5 gambar ter-load (HTTP 200), tidak ada console error, localStorage persist bahasa, redirect `web/index.html` bekerja untuk kedua kasus (ada preferensi tersimpan / belum ada).
+- **Belum diselesaikan (disengaja, milik Milestone 4):** link ke README/docs/notebooks dari halaman web saat ini pakai path relatif (`../../README.md` dst.) yang benar saat repo di-browse di GitHub, tapi akan 404 di deployment Vercel begitu root diarahkan ke `web/` (karena README/docs berada di luar folder itu). Perlu diganti ke URL absolut GitHub repo begitu repo sudah di-push — dicatat sebagai item cross-check di Milestone 4.
 
 **Checkpoint:** ✅ Review situs (preview lokal) sebelum lanjut ke Milestone 4.
 
@@ -154,5 +162,5 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
 | 0 — Setup & Asset Extraction | ✅ Selesai |
 | 1 — README Dwibahasa | ✅ Selesai |
 | 2 — EDA Statistical Analysis | ✅ Selesai |
-| 3 — Web Interaktif | ⬜ Belum mulai |
+| 3 — Web Interaktif | ✅ Selesai |
 | 4 — Cross-Check & Handoff | ⬜ Belum mulai |

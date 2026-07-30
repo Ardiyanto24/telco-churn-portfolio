@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="id" data-lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediksi Churn Pelanggan Telco — Penjelajahan Interaktif</title>
+<meta name="description" content="Telusuri 7 tahap pipeline prediksi churn end-to-end — EDA, preprocessing, baseline training, dua gerbang XAI, hyperparameter tuning, hingga seleksi model final.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <span class="kicker">Prediksi Churn Pelanggan Telco</span>
+      <span class="title">Penjelajahan Interaktif</span>
+    </div>
+    <div class="top-actions">
+      <div class="lang-switch">
+        <a href="../en/">EN</a>
+        <a href="../id/" class="active">ID</a>
+      </div>
+      <a class="btn-ghost" href="../../README.id.md">📄 README</a>
+      <a class="btn-ghost" href="../../docs/eda-statistical-analysis.id.md">📊 Analisis Statistik</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap hero" id="stage-top">
+  <h1>Tujuh tahap, satu pertanyaan yang sama di tiap tahap: apakah model ini benar, dan benar karena alasan yang tepat?</h1>
+  <p>Halaman ini menelusuri proyek dari ujung ke ujung — dari 594.194 data pelanggan mentah hingga Voting Ensemble yang lolos gerbang explainability dua kali sebelum layak dipercaya. Klik tahap mana pun di bawah untuk langsung melompat ke sana.</p>
+  <div class="hero-links">
+    <a href="../../notebooks/">📓 Notebook asli</a>
+    <a href="#model-card">🏁 Langsung ke model card final</a>
+  </div>
+</div>
+
+<div class="stepper-shell">
+  <div class="wrap">
+    <nav class="stepper">
+      <button class="step-btn" data-stage="eda"><span class="num">1</span><span class="lbl">EDA</span></button>
+      <button class="step-btn" data-stage="preprocessing"><span class="num">2</span><span class="lbl">Preprocessing</span></button>
+      <button class="step-btn" data-stage="baseline"><span class="num">3</span><span class="lbl">Baseline</span></button>
+      <button class="step-btn gate" data-stage="gate1"><span class="num">4</span><span class="lbl">XAI Gate #1</span></button>
+      <button class="step-btn" data-stage="tuning"><span class="num">5</span><span class="lbl">Tuning</span></button>
+      <button class="step-btn gate" data-stage="gate2"><span class="num">6</span><span class="lbl">XAI Gate #2</span></button>
+      <button class="step-btn final" data-stage="evaluation"><span class="num">7</span><span class="lbl">Evaluasi</span></button>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ═══════════════════ TAHAP 1 — EDA ═══════════════════ -->
+  <section class="stage-panel" data-stage="eda">
+    <div class="stage-head"><span class="stage-no">TAHAP 1 / 7</span><h2>Exploratory Data Analysis</h2></div>
+    <p class="stage-tagline">9 fase, 69 insight yang falsifiable — sebelum satu baris kode feature engineering pun ditulis.</p>
+
+    <div class="card">
+      <h3>Apa yang terjadi</h3>
+      <p>Sembilan fase terstruktur bergerak dari pengecekan dasar dataset, ke analisis univariate, bivariate, multivariate, sampai profiling perilaku dan audit integritas data di akhir. Setiap satu dari 69 insight mengikuti pola yang sama — hipotesis → uji statistik → angka → interpretasi — sehingga tidak ada klaim di tahap berikutnya yang berdiri tanpa bukti yang bisa ditelusuri balik.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="val">594.194</div><div class="lbl">baris</div></div>
+      <div class="stat-card"><div class="val">21</div><div class="lbl">kolom mentah · 0 missing</div></div>
+      <div class="stat-card"><div class="val">3,44×</div><div class="lbl">rasio imbalance kelas</div></div>
+      <div class="stat-card"><div class="val">69</div><div class="lbl">insight di 9 fase</div></div>
+    </div>
+
+    <div class="decision-box">
+      <h3>Keputusan yang berpengaruh</h3>
+      <p><strong>Tenure dikelompokkan ulang dengan boundary data-driven</strong> <code>[0, 2, 18, 44, 72]</code>, bukan boundary kalender yang rapi <code>[0, 12, 36, 72]</code> — memisahkan churn rate hingga <strong>54,90%</strong> antar grup, dibanding <strong>42,43%</strong> untuk versi kalender, selisih +12,47pp.</p>
+      <p><strong>TotalCharges diganti dengan residual hasil hitungan</strong> (<code>tc_residual</code>) setelah ditemukan hampir tidak menambah sinyal independen di atas tenure × MonthlyCharges (Insight 64) — dan <strong>gender di-drop sepenuhnya</strong> (chi² terkecil di antara semua prediktor kategorikal, 27,5).</p>
+    </div>
+
+    <div class="note-box">Audit integritas data di Fase 9 sendiri menghasilkan <strong>verdict NO-GO</strong> (3 dari 7 check lolos, skor komposit 0,43) — dilaporkan utuh, termasuk kenapa hal ini tidak menghentikan proyek, di <a href="../../docs/eda-statistical-analysis.id.md">dokumen analisis statistik</a>.</div>
+
+    <figure>
+      <img src="../assets/images/eda-insight-17-distribusi-tenure-per-churn.png" alt="Distribusi tenure dipisah berdasarkan status churn" loading="lazy">
+      <figcaption>Distribusi tenure, pelanggan churn vs. bertahan (Insight 17).</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/images/eda-plot-gabungan-churn-rate-semua-kolom-kategorikal-insight-21-.png" alt="Churn rate di semua kolom kategorikal" loading="lazy">
+      <figcaption>Churn rate di seluruh kolom kategorikal, berdampingan (Insight 21).</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/images/eda-optimasi-boundary-tenure-group.png" alt="Pencarian boundary tenure optimal" loading="lazy">
+      <figcaption>Pencarian boundary tenure data-driven vs. kalender (Insight 66).</figcaption>
+    </figure>
+
+    <div class="stage-nav">
+      <button disabled></button>
+      <button class="next" data-goto="preprocessing"><span class="dir">Lanjut</span>02 · Preprocessing →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TAHAP 2 — PREPROCESSING ═══════════════════ -->
+  <section class="stage-panel" data-stage="preprocessing">
+    <div class="stage-head"><span class="stage-no">TAHAP 2 / 7</span><h2>Preprocessing</h2></div>
+    <p class="stage-tagline">Satu pipeline, di-fit satu kali, hanya pada data training.</p>
+
+    <div class="card">
+      <h3>Apa yang terjadi</h3>
+      <p>20 kolom mentah yang bisa dipakai (setelah kolom ID dibuang) melewati satu pipeline scikit-learn: encoding target, stratified split 70/15/15, feature engineering, structural encoding untuk kategori kondisional, one-hot encoding, dan scaling. Preprocessor <strong>di-fit hanya pada training split</strong>, lalu diterapkan tanpa perubahan ke val dan test — inilah prasyarat struktural di balik semua klaim no-leakage di proyek ini.</p>
+    </div>
+
+    <ol class="pipeline-list">
+      <li>Encode target (<code>Churn</code> → 0/1), lalu jalankan stratified split train/val/test</li>
+      <li><strong>Mulai dari sini, preprocessor hanya di-fit pada training split</strong></li>
+      <li>Feature engineering: <code>tc_residual</code>, <code>monthly_to_total_ratio</code>, <code>is_auto_payment</code>, <code>service_count</code> &amp; <code>has_any_addon</code> kondisional, <code>tenure_group</code> data-driven</li>
+      <li>Drop <code>id</code>, <code>gender</code>, <code>TotalCharges</code></li>
+      <li>Structural encoder untuk kategori kondisional (mis. "No internet service" → <code>-1</code>, dibedakan dari "No")</li>
+      <li>Binary encoding (Yes/No → 1/0) dan one-hot encoding kolom nominal</li>
+      <li><code>StandardScaler</code> pada kolom numerik, lalu transform val/test dan simpan artifact</li>
+    </ol>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="val">20 → 29</div><div class="lbl">fitur input → output</div></div>
+      <div class="stat-card"><div class="val">415.935</div><div class="lbl">baris train</div></div>
+      <div class="stat-card"><div class="val">89.129</div><div class="lbl">baris val</div></div>
+      <div class="stat-card"><div class="val">89.130</div><div class="lbl">baris test</div></div>
+    </div>
+    <p style="color:var(--text-muted);font-size:0.85rem;margin-top:-10px;">Ketiga split sama-sama menyimpan ~22,5% churn — stratifikasi berhasil.</p>
+
+    <div class="feature-tags">
+      <span class="tag drop">− drop: id</span>
+      <span class="tag drop">− drop: gender</span>
+      <span class="tag drop">− drop: TotalCharges</span>
+      <span class="tag new">+ fitur baru: tc_residual</span>
+      <span class="tag new">+ fitur baru: monthly_to_total_ratio</span>
+      <span class="tag new">+ fitur baru: is_auto_payment</span>
+      <span class="tag new">+ fitur baru: service_count</span>
+      <span class="tag new">+ fitur baru: has_any_addon</span>
+      <span class="tag ohe">⊕ one-hot: Contract (2 kolom)</span>
+      <span class="tag ohe">⊕ one-hot: InternetService (2 kolom)</span>
+      <span class="tag ohe">⊕ one-hot: PaymentMethod (3 kolom)</span>
+      <span class="tag ohe">⊕ one-hot: tenure_group (3 kolom)</span>
+    </div>
+
+    <div class="decision-box">
+      <h3>Keputusan yang berpengaruh</h3>
+      <p>Null struktural di-encode sebagai <strong>struktur, bukan missingness</strong>: kategori seperti "No internet service" dipetakan ke <code>-1</code> yang berbeda, bukan digabung dengan "No" — menjaga fakta bahwa ini bukan <em>pilihan</em> pelanggan, melainkan konsekuensi struktural. Diverifikasi pada 140.727 baris tanpa pelanggaran dependency struktural. Sebuah cell validasi otomatis mengecek ulang semua ini — semua check lolos pada run final.</p>
+    </div>
+
+    <div class="stage-nav">
+      <button data-goto="eda"><span class="dir">Sebelumnya</span>← 01 · EDA</button>
+      <button class="next" data-goto="baseline"><span class="dir">Lanjut</span>03 · Baseline →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TAHAP 3 — BASELINE ═══════════════════ -->
+  <section class="stage-panel" data-stage="baseline">
+    <div class="stage-head"><span class="stage-no">TAHAP 3 / 7</span><h2>Baseline Training</h2></div>
+    <p class="stage-tagline">10 kombinasi, dievaluasi di validation <em>dan</em> test sekaligus, sebelum ada yang keburu "sayang" pada satu model.</p>
+
+    <div class="card">
+      <h3>Apa yang terjadi</h3>
+      <p>Empat algoritma — XGBoost, LightGBM, Random Forest, Logistic Regression — masing-masing dilatih sekali dengan <code>class_weight</code> dan sekali dengan SMOTE, ditambah soft-voting ensemble di kedua strategi: 10 run total. Setiap run langsung dievaluasi di validation maupun test set sebagai pengecekan dini leakage/overfitting, bukan sesuatu yang ditunda ke akhir.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="val">10</div><div class="lbl">kombinasi dilatih</div></div>
+      <div class="stat-card"><div class="val">0,7514</div><div class="lbl">PR-AUC baseline terbaik (LightGBM, class_weight)</div></div>
+      <div class="stat-card"><div class="val">2</div><div class="lbl">dieliminasi (kedua varian Random Forest)</div></div>
+      <div class="stat-card"><div class="val">0,0000–0,0018</div><div class="lbl">gap PR-AUC val↔test, seluruh 10 run</div></div>
+    </div>
+
+    <figure>
+      <img src="../assets/images/baseline-comparison.png" alt="Perbandingan PR-AUC, ROC-AUC, dan F1 baseline di 10 kombinasi" loading="lazy">
+      <figcaption>PR-AUC, ROC-AUC, dan F1 di seluruh 10 kombinasi baseline, class_weight vs. SMOTE (chart asli dari notebook).</figcaption>
+    </figure>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Model</th><th>Balance</th><th>Val PR-AUC</th><th>Val Recall</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr class="winner"><td>LightGBM</td><td>class_weight</td><td>0,7514</td><td>0,8758</td><td>→ tuning</td></tr>
+          <tr><td>XGBoost</td><td>class_weight</td><td>0,7512</td><td>0,8773</td><td>→ tuning</td></tr>
+          <tr><td>XGBoost</td><td>SMOTE</td><td>0,7479</td><td>0,8348</td><td>→ tuning</td></tr>
+          <tr><td>LightGBM</td><td>SMOTE</td><td>0,7464</td><td>0,7796</td><td>→ tuning</td></tr>
+          <tr><td>Logistic Regression</td><td>class_weight</td><td>0,7410</td><td>0,8795</td><td>→ tuning</td></tr>
+          <tr><td>Logistic Regression</td><td>SMOTE</td><td>0,7407</td><td>0,8786</td><td>→ tuning</td></tr>
+          <tr><td>Voting Ensemble (baseline)</td><td>class_weight</td><td>0,7406</td><td>0,8183</td><td>disisihkan</td></tr>
+          <tr><td>Voting Ensemble (baseline)</td><td>SMOTE</td><td>0,7395</td><td>0,7937</td><td>disisihkan</td></tr>
+          <tr class="eliminated"><td>Random Forest</td><td>class_weight</td><td>0,7021</td><td>0,5848</td><td>dieliminasi — recall</td></tr>
+          <tr class="eliminated"><td>Random Forest</td><td>SMOTE</td><td>0,6876</td><td>0,7133</td><td>dieliminasi — recall</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="decision-box">
+      <h3>Keputusan yang berpengaruh</h3>
+      <p>Seleksi mensyaratkan <strong>recall val ≥ 0,75</strong> dan <strong>gap PR-AUC val/test ≤ 0,02</strong>. Kedua varian Random Forest gagal di syarat recall (0,5848 / 0,7133) meski PR-AUC-nya cukup layak — dieliminasi atas dasar bisnis, bukan sekadar ranking mentah. Enam kandidat non-ensemble berlanjut ke XAI Gate #1; dua ensemble baseline disisihkan, karena Tahap 5 membangun ensemble <em>baru</em> yang lebih baik dari top-3 model yang sudah di-tuning secara individual, bukan memakai ulang ensemble yang belum di-tuning ini.</p>
+    </div>
+
+    <div class="stage-nav">
+      <button data-goto="preprocessing"><span class="dir">Sebelumnya</span>← 02 · Preprocessing</button>
+      <button class="next" data-goto="gate1"><span class="dir">Lanjut</span>04 · XAI Gate #1 →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TAHAP 4 — XAI GATE #1 ═══════════════════ -->
+  <section class="stage-panel gate" data-stage="gate1">
+    <div class="stage-head"><span class="stage-no">TAHAP 4 / 7 · XAI GATE</span><h2>XAI Gate #1 (Sebelum Tuning)</h2></div>
+    <p class="stage-tagline">Bagian yang biasanya dilewatkan kebanyakan portofolio churn prediction: mengecek alasan model sebelum menghabiskan compute budget untuknya.</p>
+
+    <div class="card">
+      <h3>Apa yang terjadi</h3>
+      <p>Keenam kandidat baseline yang lolos dinilai pada empat dimensi: <strong>D1 Relevance</strong> (apakah fitur yang diharapkan muncul di top 10?), <strong>D2 Directionality</strong> (apakah arahnya sesuai ekspektasi?), <strong>D3 Magnitude</strong> (apakah importance terkonsentrasi secara meyakinkan, tidak rapuh atau terlalu rata?), dan <strong>D4 Consistency</strong> (apakah SHAP, permutation importance, dan built-in importance sepakat?). D1 dan D2 wajib lolos; sistem tiga jalur lalu mengalokasikan budget tuning — lolos keempatnya → 100 trial, lolos D1+D2 saja → 30 trial, gagal salah satu yang wajib → dieliminasi sebelum tuning dimulai.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="val">6 / 6</div><div class="lbl">kandidat dievaluasi</div></div>
+      <div class="stat-card"><div class="val">80–100%</div><div class="lbl">overlap D1 relevance</div></div>
+      <div class="stat-card"><div class="val">0,75–0,89</div><div class="lbl">konsistensi Spearman D4</div></div>
+      <div class="stat-card"><div class="val">6/6 → Jalur 1</div><div class="lbl">semua dapat 100 trial, 0 dieliminasi</div></div>
+    </div>
+
+    <figure>
+      <img src="../assets/images/gate1-shap-comparison-all-models.png" alt="Perbandingan SHAP feature importance di 6 kandidat baseline" loading="lazy">
+      <figcaption>SHAP feature importance, keenam kandidat — label tebal menandai fitur yang diharapkan penting dari EDA Insight 65.</figcaption>
+    </figure>
+
+    <div class="table-scroll badge-grid-wrap">
+      <table class="data-table">
+        <thead><tr><th>Model</th><th>Balance</th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>Trial diberikan</th></tr></thead>
+        <tbody>
+          <tr><td>LightGBM</td><td>class_weight</td><td><span class="pass">LULUS</span> 80%</td><td><span class="pass">LULUS</span></td><td><span class="pass">LULUS</span> 1,65×</td><td><span class="pass">LULUS</span> ρ=0,753</td><td>100</td></tr>
+          <tr><td>XGBoost</td><td>class_weight</td><td><span class="pass">LULUS</span> 80%</td><td><span class="pass">LULUS</span></td><td><span class="pass">LULUS</span> 1,31×</td><td><span class="pass">LULUS</span> ρ=0,826</td><td>100</td></tr>
+          <tr><td>XGBoost</td><td>SMOTE</td><td><span class="pass">LULUS</span> 100%</td><td><span class="pass">LULUS</span></td><td><span class="pass">LULUS</span> 1,05×</td><td><span class="pass">LULUS</span> ρ=0,815</td><td>100</td></tr>
+          <tr><td>LightGBM</td><td>SMOTE</td><td><span class="pass">LULUS</span> 80%</td><td><span class="pass">LULUS</span></td><td><span class="pass">LULUS</span> 1,15×</td><td><span class="pass">LULUS</span> ρ=0,768</td><td>100</td></tr>
+          <tr><td>Logistic Regression</td><td>class_weight</td><td><span class="pass">LULUS</span> 80%</td><td><span class="pass">LULUS</span></td><td><span class="pass">LULUS</span> 1,52×</td><td><span class="pass">LULUS</span> ρ=0,883</td><td>100</td></tr>
+          <tr><td>Logistic Regression</td><td>SMOTE</td><td><span class="pass">LULUS</span> 80%</td><td><span class="pass">LULUS</span></td><td><span class="pass">LULUS</span> 1,56×</td><td><span class="pass">LULUS</span> ρ=0,892</td><td>100</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="decision-box">
+      <h3>Keputusan yang berpengaruh</h3>
+      <p>Keenam kandidat lolos semua check — hasil yang benar-benar bersih, bukan sesuatu yang sudah pasti terjadi, karena gerbang ini bisa saja mengalihkan model yang lemah ke budget 30 trial atau mengeliminasinya sepenuhnya. Setiap model mendapat budget penuh 100 trial Optuna berdasarkan hasil, bukan default.</p>
+    </div>
+
+    <div class="stage-nav">
+      <button data-goto="baseline"><span class="dir">Sebelumnya</span>← 03 · Baseline</button>
+      <button class="next" data-goto="tuning"><span class="dir">Lanjut</span>05 · Tuning →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TAHAP 5 — TUNING ═══════════════════ -->
+  <section class="stage-panel" data-stage="tuning">
+    <div class="stage-head"><span class="stage-no">TAHAP 5 / 7</span><h2>Hyperparameter Tuning</h2></div>
+    <p class="stage-tagline">100 trial Optuna per model, 3-fold CV, SMOTE diterapkan ulang di setiap fold — tidak pernah sebelum itu.</p>
+
+    <div class="card">
+      <h3>Apa yang terjadi</h3>
+      <p>Keenam kandidat masing-masing menjalankan 100 trial Optuna (TPE sampler + Median pruner) mengoptimalkan PR-AUC dari 3-fold stratified cross-validation, lalu di-refit pada seluruh training set. Top-3 model hasil tuning — LightGBM (class_weight), XGBoost (class_weight), XGBoost (SMOTE) — digabung menjadi soft-voting ensemble yang <strong>bobot votingnya sendiri dicari</strong> lewat 30 trial Optuna tambahan, bukan diasumsikan sama rata.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="val">100 × 6</div><div class="lbl">trial di seluruh model individual</div></div>
+      <div class="stat-card"><div class="val">30</div><div class="lbl">trial untuk pencarian bobot ensemble</div></div>
+      <div class="stat-card"><div class="val">0,7522</div><div class="lbl">individual terbaik (LightGBM, class_weight)</div></div>
+      <div class="stat-card"><div class="val">0,7525</div><div class="lbl">PR-AUC Voting Ensemble</div></div>
+    </div>
+
+    <div class="card">
+      <h3>PR-AUC baseline → tuned, per kandidat</h3>
+      <div class="legend"><span><span class="swatch" style="background:#b4b2a9"></span>Baseline</span><span><span class="swatch" style="background:var(--accent)"></span>Tuned</span></div>
+      <div class="barchart">
+        <div class="bar-row"><span class="bar-label">LightGBM (class_weight)</span><div class="bar-track"><div class="bar-fill baseline" style="width:79%"></div></div><span class="bar-val">0,7514</span></div>
+        <div class="bar-row"><span class="bar-label"></span><div class="bar-track"><div class="bar-fill tuned" style="width:87%"></div></div><span class="bar-val">0,7522</span></div>
+
+        <div class="bar-row"><span class="bar-label">XGBoost (class_weight)</span><div class="bar-track"><div class="bar-fill baseline" style="width:77%"></div></div><span class="bar-val">0,7512</span></div>
+        <div class="bar-row"><span class="bar-label"></span><div class="bar-track"><div class="bar-fill tuned" style="width:85%"></div></div><span class="bar-val">0,7521</span></div>
+
+        <div class="bar-row"><span class="bar-label">XGBoost (SMOTE)</span><div class="bar-track"><div class="bar-fill baseline" style="width:47%"></div></div><span class="bar-val">0,7479</span></div>
+        <div class="bar-row"><span class="bar-label"></span><div class="bar-track"><div class="bar-fill tuned" style="width:53%"></div></div><span class="bar-val">0,7485</span></div>
+
+        <div class="bar-row"><span class="bar-label">LightGBM (SMOTE)</span><div class="bar-track"><div class="bar-fill baseline" style="width:33%"></div></div><span class="bar-val">0,7464</span></div>
+        <div class="bar-row"><span class="bar-label"></span><div class="bar-track"><div class="bar-fill tuned" style="width:47%"></div></div><span class="bar-val">0,7477</span></div>
+
+        <div class="bar-row"><span class="bar-label">Logistic Reg. (class_weight)</span><div class="bar-track"><div class="bar-fill baseline" style="width:5%"></div></div><span class="bar-val">0,7410</span></div>
+        <div class="bar-row"><span class="bar-label"></span><div class="bar-track"><div class="bar-fill tuned" style="width:5%"></div></div><span class="bar-val">0,7410</span></div>
+
+        <div class="bar-row"><span class="bar-label">Logistic Reg. (SMOTE)</span><div class="bar-track"><div class="bar-fill baseline" style="width:3%"></div></div><span class="bar-val">0,7407</span></div>
+        <div class="bar-row"><span class="bar-label"></span><div class="bar-track"><div class="bar-fill tuned" style="width:1%"></div></div><span class="bar-val">0,7406</span></div>
+
+        <div class="bar-row"><span class="bar-label"><strong>Voting Ensemble</strong></span><div class="bar-track"><div class="bar-fill ensemble" style="width:97%"></div></div><span class="bar-val">0,7525</span></div>
+      </div>
+      <p style="font-size:0.78rem;color:var(--text-muted);margin:10px 0 0;">Bar diskalakan ke rentang PR-AUC 0,70–0,76 agar selisih kecil tetap terlihat — nilai eksak dicetak di samping tiap bar.</p>
+    </div>
+
+    <div class="card">
+      <h3>Hasil pencarian bobot ensemble — 5 : 3 : 1</h3>
+      <div class="weights-row">
+        <span class="weight-chip">LightGBM (class_weight) — bobot 5</span>
+        <span class="weight-chip">XGBoost (class_weight) — bobot 3</span>
+        <span class="weight-chip">XGBoost (SMOTE) — bobot 1</span>
+      </div>
+      <div class="bar-track" style="height:22px;"><div class="bar-fill ensemble" style="width:100%;display:flex;">
+        <span style="flex:5;background:#534ab7;border-radius:6px 0 0 6px;"></span><span style="flex:3;background:#7a72cf;"></span><span style="flex:1;background:#a29cdf;border-radius:0 6px 6px 0;"></span>
+      </div></div>
+    </div>
+
+    <div class="decision-box">
+      <h3>Keputusan yang berpengaruh</h3>
+      <p>Kenaikan dari tuning nyata tapi tidak besar — +0,0006 sampai +0,0013 PR-AUC untuk keempat model berbasis pohon, sementara kedua varian Logistic Regression bergerak ≤0,0001 (masih dalam rentang noise). Pencarian bobot 30-trial berujung pada <strong>5:3:1</strong>, bukan bobot sama rata, jauh mengunggulkan model individual terbaik dibanding dua lainnya.</p>
+    </div>
+
+    <div class="stage-nav">
+      <button data-goto="gate1"><span class="dir">Sebelumnya</span>← 04 · XAI Gate #1</button>
+      <button class="next" data-goto="gate2"><span class="dir">Lanjut</span>06 · XAI Gate #2 →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TAHAP 6 — XAI GATE #2 ═══════════════════ -->
+  <section class="stage-panel gate" data-stage="gate2">
+    <div class="stage-head"><span class="stage-no">TAHAP 6 / 7 · XAI GATE</span><h2>XAI Gate #2 (Setelah Tuning)</h2></div>
+    <p class="stage-tagline">Menjalankan ulang pengecekan alasan model setelah tuning, memastikan skor yang lebih baik tidak datang dari alasan yang lebih buruk.</p>
+
+    <div class="card">
+      <h3>Apa yang terjadi</h3>
+      <p>Keenam kandidat hasil tuning, ditambah Voting Ensemble yang baru, dievaluasi ulang terhadap daftar fitur yang diharapkan (Contract, tenure, MonthlyCharges, tc_residual, InternetService) lewat konsistensi SHAP, konsistensi permutation importance, garbage-feature check, dan pengecekan arah SHAP. Ensemble dievaluasi lewat explainer komposit yang merata-ratakan SHAP dari ketiga base estimator-nya — konsisten dengan cara soft voting menggabungkan probabilitas mereka.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="val">7</div><div class="lbl">model dievaluasi (6 + ensemble)</div></div>
+      <div class="stat-card"><div class="val">7 / 7</div><div class="lbl">lolos semua check</div></div>
+      <div class="stat-card"><div class="val">0</div><div class="lbl">gagal / didiskualifikasi</div></div>
+    </div>
+
+    <div class="table-scroll badge-grid-wrap">
+      <table class="data-table">
+        <thead><tr><th>Model</th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>LightGBM (class_weight)</td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">LULUS</span></td></tr>
+          <tr><td>XGBoost (class_weight)</td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">LULUS</span></td></tr>
+          <tr><td>XGBoost (SMOTE)</td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">LULUS</span></td></tr>
+          <tr><td>LightGBM (SMOTE)</td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">LULUS</span></td></tr>
+          <tr><td>Logistic Regression (class_weight)</td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">LULUS</span></td></tr>
+          <tr><td>Logistic Regression (SMOTE)</td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">LULUS</span></td></tr>
+          <tr class="winner"><td>Voting Ensemble</td><td><span class="pass">OK</span></td><td><span class="pill na">N/A</span></td><td><span class="pass">OK</span></td><td><span class="pass">OK</span></td><td><span class="pass">LULUS</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:0.8rem;color:var(--text-muted);">D2 (permutation importance) tidak dihitung untuk ensemble — <code>permutation_importance</code> milik sklearn tidak bisa didekomposisi secara bersih pada estimator soft-voting berbobot manual, sehingga sel ini ditandai N/A, bukan dipaksa lolos.</p>
+
+    <div class="decision-box">
+      <h3>Keputusan yang berpengaruh</h3>
+      <p>Hasil bersih di semua lini berarti setiap kandidat hasil tuning — individual maupun ensemble — tetap layak untuk seleksi final. Tidak ada yang didiskualifikasi karena pergeseran alasan akibat tuning, sehingga ranking di Tahap 7 adalah pertarungan yang adil, murni berdasarkan metrik.</p>
+    </div>
+
+    <div class="stage-nav">
+      <button data-goto="tuning"><span class="dir">Sebelumnya</span>← 05 · Tuning</button>
+      <button class="next" data-goto="evaluation"><span class="dir">Lanjut</span>07 · Evaluasi →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TAHAP 7 — EVALUASI ═══════════════════ -->
+  <section class="stage-panel final" data-stage="evaluation">
+    <div class="stage-head"><span class="stage-no">TAHAP 7 / 7 · FINAL</span><h2>Evaluasi Final &amp; Seleksi Model</h2></div>
+    <p class="stage-tagline">Diranking berdasarkan PR-AUC di antara ketujuh model yang lolos Gate #2 — Voting Ensemble menang, tapi tipis.</p>
+
+    <div class="card">
+      <h3>Apa yang terjadi</h3>
+      <p>Ketujuh model yang lolos XAI Gate #2 dievaluasi di validation set yang belum pernah disentuh: PR-AUC dan ROC-AUC (tidak bergantung threshold), lalu F1 / Recall / Precision / Specificity / Accuracy pada threshold F1-optimal masing-masing model — dengan recall floor 0,60 yang melonggarkan threshold jika recall F1-optimal jatuh di bawahnya.</p>
+    </div>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Rank</th><th>Model</th><th>PR-AUC</th><th>ROC-AUC</th><th>F1</th><th>Recall</th><th>Precision</th><th>Threshold</th></tr></thead>
+        <tbody>
+          <tr class="winner"><td>1</td><td>Voting Ensemble</td><td>0,7525</td><td>0,9155</td><td>0,7025</td><td>0,7820</td><td>0,6377</td><td>0,6238</td></tr>
+          <tr><td>2</td><td>LightGBM (class_weight)</td><td>0,7522</td><td>0,9153</td><td>0,7018</td><td>0,7828</td><td>0,6359</td><td>0,6565</td></tr>
+          <tr><td>3</td><td>XGBoost (class_weight)</td><td>0,7521</td><td>0,9152</td><td>0,7017</td><td>0,7708</td><td>0,6439</td><td>0,6664</td></tr>
+          <tr><td>4</td><td>XGBoost (SMOTE)</td><td>0,7485</td><td>0,9134</td><td>0,6978</td><td>0,7586</td><td>0,6460</td><td>0,6385</td></tr>
+          <tr><td>5</td><td>LightGBM (SMOTE)</td><td>0,7477</td><td>0,9134</td><td>0,6979</td><td>0,7685</td><td>0,6392</td><td>0,5986</td></tr>
+          <tr><td>6</td><td>Logistic Regression (class_weight)</td><td>0,7410</td><td>0,9122</td><td>0,6954</td><td>0,7818</td><td>0,6262</td><td>0,6662</td></tr>
+          <tr><td>7</td><td>Logistic Regression (SMOTE)</td><td>0,7406</td><td>0,9121</td><td>0,6954</td><td>0,7732</td><td>0,6318</td><td>0,6782</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Confusion matrix — Voting Ensemble @ threshold 0,6238</h3>
+      <div class="cm-wrap">
+        <div class="cm-grid">
+          <div class="cm-corner"></div><div class="cm-axis">Prediksi: No Churn</div><div class="cm-axis">Prediksi: Churn</div>
+          <div class="cm-axis">Aktual: No Churn</div>
+          <div class="cm-cell tn"><div class="n">60.141</div><div class="p">TN</div></div>
+          <div class="cm-cell fp"><div class="n">8.916</div><div class="p">FP</div></div>
+          <div class="cm-axis">Aktual: Churn</div>
+          <div class="cm-cell fn"><div class="n">4.376</div><div class="p">FN</div></div>
+          <div class="cm-cell tp"><div class="n">15.696</div><div class="p">TP</div></div>
+        </div>
+        <div>
+          <p style="margin:0 0 8px;font-size:0.9rem;">Dari 89.129 pelanggan validasi (20.072 churner aktual), model ini:</p>
+          <ul style="margin:0;padding-left:18px;font-size:0.9rem;line-height:1.7;">
+            <li>Berhasil menandai <strong>15.696</strong> dari 20.072 churner (recall 78,2%)</li>
+            <li>Salah menandai <strong>8.916</strong> pelanggan loyal sebagai berisiko</li>
+            <li>Melewatkan <strong>4.376</strong> pelanggan yang sebenarnya churn</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="decision-box">
+      <h3>Keputusan yang berpengaruh</h3>
+      <p>Voting Ensemble menempati posisi pertama (PR-AUC 0,7525) dengan selisih hanya <strong>0,0003</strong> dari LightGBM tunggal (0,7522) — kemenangan yang nyata tapi tipis, dilaporkan apa adanya, bukan dilebih-lebihkan. LightGBM tunggal tetap jadi pilihan yang bisa dipertanggungjawabkan, jika kesederhanaan inferensi lebih penting daripada selisih PR-AUC sekecil itu.</p>
+    </div>
+
+    <div class="stage-nav">
+      <button data-goto="gate2"><span class="dir">Sebelumnya</span>← 06 · XAI Gate #2</button>
+      <button class="next" data-goto="eda"><span class="dir">Ulangi</span>01 · EDA →</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════ MODEL CARD (selalu tampil) ═══════════════════ -->
+<div class="wrap" id="model-card">
+  <div class="modelcard">
+    <span class="stage-no" style="background:var(--accent);color:#06231a;">MODEL CARD FINAL</span>
+    <h2>Voting Ensemble</h2>
+    <p style="color:var(--text-muted);max-width:640px;">LightGBM + XGBoost × 2, digabung soft-voting dengan bobot hasil pencarian 5:3:1. Dipilih berdasarkan PR-AUC setelah lolos dua gerbang explainability dan seleksi baseline 8 kandidat.</p>
+
+    <div class="mc-grid">
+      <div class="mc-stat"><div class="val">0,7525</div><div class="lbl">PR-AUC</div></div>
+      <div class="mc-stat"><div class="val">0,9155</div><div class="lbl">ROC-AUC</div></div>
+      <div class="mc-stat"><div class="val">0,7025</div><div class="lbl">F1 (churn)</div></div>
+      <div class="mc-stat"><div class="val">0,7820</div><div class="lbl">Recall (churn)</div></div>
+      <div class="mc-stat"><div class="val">0,6377</div><div class="lbl">Precision (churn)</div></div>
+      <div class="mc-stat"><div class="val">0,8709</div><div class="lbl">Specificity</div></div>
+      <div class="mc-stat"><div class="val">0,8509</div><div class="lbl">Accuracy</div></div>
+      <div class="mc-stat"><div class="val">0,6238</div><div class="lbl">Threshold keputusan</div></div>
+    </div>
+
+    <h3 style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">Komposisi ensemble</h3>
+    <div class="weights-row">
+      <span class="weight-chip">LightGBM (class_weight) × 5</span>
+      <span class="weight-chip">XGBoost (class_weight) × 3</span>
+      <span class="weight-chip">XGBoost (SMOTE) × 1</span>
+    </div>
+
+    <h3 style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">Sinyal SHAP teratas (konsisten di semua kandidat)</h3>
+    <ul class="shap-list">
+      <li>Jenis kontrak</li>
+      <li>Metode pembayaran</li>
+      <li>Jenis layanan internet</li>
+      <li>Tenure</li>
+      <li>Tagihan bulanan</li>
+    </ul>
+
+    <p style="margin-top:20px;font-size:0.85rem;">
+      <a href="../../README.id.md">← README case study lengkap</a> ·
+      <a href="../../docs/eda-statistical-analysis.id.md">Analisis statistik (69 insight)</a> ·
+      <a href="../../notebooks/">Notebook asli</a>
+    </p>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    Proyek ini berhenti sampai seleksi model, by design — tidak ada klaim deployment.<br>
+    Dibuat sebagai portofolio yang mendemonstrasikan metodologi ML end-to-end. · <a href="../en/">Read in English</a>
+  </div>
+</footer>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

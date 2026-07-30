@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telco Customer Churn Prediction — Interactive Walkthrough</title>
+<script>
+  (function () {
+    var lang = 'en';
+    try {
+      var stored = localStorage.getItem('tccp-lang');
+      if (stored === 'id' || stored === 'en') lang = stored;
+    } catch (e) { /* localStorage unavailable, fall back to en */ }
+    location.replace('./' + lang + '/');
+  })();
+</script>
+</head>
+<body>
+<p style="font-family:sans-serif;padding:24px;">
+  Redirecting to <a href="./en/">English</a> / <a href="./id/">Bahasa Indonesia</a>&hellip;
+</p>
+</body>
+</html>
