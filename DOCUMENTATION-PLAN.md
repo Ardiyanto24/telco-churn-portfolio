@@ -19,7 +19,7 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
 
 **Tujuan:** Menyiapkan fondasi teknis sebelum menulis konten apa pun.
 
-- [ ] Buat struktur folder final di `telco-churn-portfolio/`:
+- [x] Buat struktur folder final di `telco-churn-portfolio/`:
   ```
   README.md, README.id.md
   notebooks/
@@ -27,17 +27,22 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
   assets/images/
   web/en/, web/id/
   ```
-- [ ] Copy 7 notebook final dari `FIX Notebook/` ke `notebooks/` (read-only reference)
-- [ ] Ekstrak seluruh chart embedded (base64 PNG) dari notebook ke `assets/images/`:
+- [x] Copy 7 notebook final dari `FIX Notebook/` ke `notebooks/` (read-only reference)
+- [x] Ekstrak seluruh chart embedded (base64 PNG) dari notebook ke `assets/images/`:
   - `tccp-eda.ipynb` → 34 chart
   - `tccp-xai-gate-1.ipynb` → 7 chart
   - `tccp-modeling-baseline-v2.ipynb` → 1 chart
   - Beri nama file deskriptif (mis. `eda-insight17-tenure-vs-churn.png`, bukan `image1.png`)
-- [ ] `git init`, `.gitignore` dasar, commit awal ("chore: initial repo structure + notebooks + extracted assets")
+- [x] `git init`, `.gitignore` dasar, commit awal ("chore: initial repo structure + notebooks + extracted assets")
 
 **Definition of Done:** Folder terisi lengkap, semua chart bisa dibuka dan terbaca, git history bersih.
 
 **Checkpoint:** ✅ Review struktur folder & sample chart sebelum lanjut ke Milestone 1.
+
+**Catatan hasil:**
+- Extraction script disimpan di `scripts/extract_images.js` (reproducible — nama file diturunkan dari heading markdown `##` terdekat untuk EDA, dan dari nama `key` kandidat model untuk XAI Gate #1/baseline).
+- Total 42 chart berhasil diekstrak & diverifikasi (sample dicek visual): 34 EDA + 7 XAI Gate #1 + 1 baseline comparison.
+- Commit awal: `0889b42` — 54 file, 38.210 insertions.
 
 ---
 
@@ -134,7 +139,7 @@ Setiap milestone punya checkpoint — dikerjakan lalu **berhenti untuk direview*
 
 | Milestone | Status |
 |---|---|
-| 0 — Setup & Asset Extraction | ⬜ Belum mulai |
+| 0 — Setup & Asset Extraction | ✅ Selesai |
 | 1 — README Dwibahasa | ⬜ Belum mulai |
 | 2 — EDA Statistical Analysis | ⬜ Belum mulai |
 | 3 — Web Interaktif | ⬜ Belum mulai |
